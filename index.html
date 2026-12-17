@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Privacy Policy | سياسة الخصوصية - Pro Metal & Gold Radar</title>
+  <meta name="description" content="Official Privacy Policy for Pro Metal & Gold Radar (com.prometaldetector) Android Application." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg-deep: #060a10;
+      --card-bg: rgba(16, 24, 38, 0.72);
+      --card-border: rgba(0, 229, 255, 0.18);
+      --cyan: #00e5ff;
+      --gold: #ffc107;
+      --gold-soft: rgba(255, 193, 7, 0.14);
+      --emerald: #00e676;
+      --text-main: #eef4f8;
+      --text-muted: #96aab8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-deep);
+      color: var(--text-main);
+      font-family: 'Cairo', 'Inter', system-ui, sans-serif;
+      line-height: 1.75;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    html[lang="en"] body {
+      font-family: 'Inter', 'Cairo', system-ui, sans-serif;
+    }
+
+    /* خلفية الرادار والجزيئات المتحركة */
+    #radar-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: -2;
+      pointer-events: none;
+    }
+
+    .ambient-glow {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at 15% 15%, rgba(0, 229, 255, 0.10), transparent 40%),
+        radial-gradient(circle at 85% 80%, rgba(255, 193, 7, 0.09), transparent 42%);
+      z-index: -1;
+      pointer-events: none;
+    }
+
+    /* الشريط العلوي الزجاجي */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      background: rgba(8, 13, 21, 0.82);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      padding: 12px 20px;
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      letter-spacing: 0.4px;
+    }
+
+    .pulse-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 12px var(--cyan);
+      animation: pulseGlow 1.8s infinite ease-in-out;
+    }
+
+    .lang-btn {
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.15), rgba(255, 193, 7, 0.15));
+      color: #fff;
+      border: 1px solid rgba(0, 229, 255, 0.45);
+      padding: 7px 16px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .lang-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--gold);
+      box-shadow: 0 4px 18px rgba(255, 193, 7, 0.25);
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 36px 20px 70px;
+    }
+
+    /* قسم الهيرو والرادار النابض */
+    .hero {
+      text-align: center;
+      padding: 34px 22px;
+      margin-bottom: 28px;
+      border-radius: 24px;
+      background: linear-gradient(160deg, rgba(17, 27, 43, 0.86), rgba(9, 14, 23, 0.90));
+      border: 1px solid rgba(0, 229, 255, 0.24);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .radar-emblem {
+      width: 82px;
+      height: 82px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      border: 2px solid rgba(0, 229, 255, 0.45);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle, rgba(0, 229, 255, 0.14), transparent 70%);
+    }
+
+    .radar-emblem::before {
+      content: "";
+      position: absolute;
+      inset: 4px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, transparent 65%, rgba(0, 229, 255, 0.55) 100%);
+      animation: spinRadar 2.8s linear infinite;
+    }
+
+    .radar-emblem span {
+      position: relative;
+      z-index: 2;
+      font-size: 1.9rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(1.6rem, 3.5vw, 2.35rem);
+      font-weight: 800;
+      background: linear-gradient(90deg, #ffffff, var(--cyan), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 10px;
+    }
+
+    .pkg-badge {
+      display: inline-block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: var(--gold);
+      background: var(--gold-soft);
+      border: 1px solid rgba(255, 193, 7, 0.35);
+      padding: 4px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+      direction: ltr;
+    }
+
+    .hero p {
+      color: var(--text-muted);
+      max-width: 680px;
+      margin: 0 auto 20px;
+      font-size: 0.98rem;
+    }
+
+    /* شارات الضمان السريعة */
+    .trust-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .pill {
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 10px;
+      background: rgba(0, 230, 118, 0.10);
+      border: 1px solid rgba(0, 230, 118, 0.32);
+      color: #b9f6ca;
+    }
+
+    /* البطاقات القانونية المتحركة */
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--card-border);
+      border-radius: 18px;
+      padding: 24px;
+      transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, opacity 0.6s ease;
+      opacity: 0;
+      transform: translateY(22px);
+    }
+
+    .card.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 193, 7, 0.55);
+      box-shadow: 0 12px 32px rgba(0, 229, 255, 0.10);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .icon-box {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      background: rgba(0, 229, 255, 0.12);
+      border: 1px solid rgba(0, 229, 255, 0.28);
+      flex-shrink: 0;
+    }
+
+    .card h2 {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #fff;
+    }
+
+    .card p, .card li {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+    }
+
+    .card ul {
+      margin-top: 10px;
+      padding-inline-start: 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .card strong {
+      color: var(--text-main);
+    }
+
+    .card a {
+      color: var(--cyan);
+      text-decoration: none;
+      border-bottom: 1px dashed var(--cyan);
+    }
+
+    .card a:hover {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    .contact-box {
+      margin-top: 12px;
+      display: inline-block;
+      background: linear-gradient(135deg, #ffb300, #ffd54f);
+      color: #090d14 !important;
+      font-weight: 800;
+      padding: 9px 20px;
+      border-radius: 10px;
+      border: none !important;
+      transition: transform 0.2s ease;
+    }
+
+    .contact-box:hover {
+      transform: scale(1.03);
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 36px;
+      color: #607d8b;
+      font-size: 0.85rem;
+    }
+
+    .lang-hidden {
+      display: none;
+    }
+
+    @keyframes spinRadar {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.35); opacity: 0.55; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .radar-emblem::before, .pulse-dot { animation: none; }
+      .card { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+
+  <canvas id="radar-canvas"></canvas>
+  <div class="ambient-glow"></div>
+
+  <!-- الشريط العلوي -->
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <div class="pulse-dot"></div>
+        <span>PRO METAL &amp; GOLD RADAR</span>
+      </div>
+      <button id="langToggleBtn" class="lang-btn" onclick="toggleLanguage()">English 🇬🇧</button>
+    </div>
+  </header>
+
+  <!-- ==================== النسخة العربية ==================== -->
+  <main id="view-ar" class="container">
+    <section class="hero">
+      <div class="radar-emblem"><span>🛡️</span></div>
+      <div class="pkg-badge">App ID: com.prometaldetector</div>
+      <h1>سياسة الخصوصية وأمان البيانات</h1>
+      <p>نحن نؤمن بأن أدوات الفحص الميداني يجب أن تحترم خصوصيتك. توضح هذه الوثيقة بشفافية كيف يعالج تطبيق <strong>رادار المعادن والذهب PRO</strong> بيانات الحساسات والكاميرا والإعلانات على جهازك.</p>
+      <div class="trust-pills">
+        <span class="pill">📸 معالجة بصرية محلية بدون تسجيل صور</span>
+        <span class="pill">🧲 قراءة الحساسات لحظياً داخل الجهاز</span>
+        <span class="pill">🔒 بدون حسابات أو خوادم تتبع خاصة</span>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box">📸</div>
+          <h2>1. صلاحية الكاميرا والفلاش (android.permission.CAMERA)</h2>
+        </div>
+        <p>يطلب التطبيق إذن الكاميرا حصرياً لتشغيل ميزة <strong>"الماسح البصري لبريق الذهب والفضة"</strong> والتحكم في ضوء الفلاش (الكشاف) لتحسين انعكاس الإضاءة على المعادن.</p>
+        <ul>
+          <li><strong>المعالجة اللحظية فقط:</strong> يتم تحليل طيف الألوان (HSV) وتباين الانعكاس الضوئي محلياً داخل الذاكرة المؤقتة (RAM) لهاتفك عبر مكتبة Android CameraX الرسمية.</li>
+          <li><strong>عدم التسجيل أو الرفع:</strong> لا يقوم التطبيق بالتقاط صور، أو تسجيل فيديو، أو حفظ أي لقطات في ذاكرة الهاتف، ولا يرسل أي بيانات بصرية إلى أي خادم خارجي.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box">🧲</div>
+          <h2>2. حساسات المجال المغناطيسي والحركة والبوصلة</h2>
+        </div>
+        <p>يقرأ التطبيق بيانات حساس المجال المغناطيسي (Magnetometer) وحساس التسارع (Accelerometer) لحساب شدة المجال بالميكروتسلا (µT)، وكشف التذبذب الكهرومغناطيسي للأسلاك، وتوجيه البوصلة. تتم جميع هذه العمليات الحسابية داخل معالج هاتفك فقط ولا يتم تخزينها أو مشاركتها.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box">📢</div>
+          <h2>3. الإعلانات وخدمات الطرف الثالث (Google AdMob)</h2>
+        </div>
+        <p>لإبقاء التطبيق مجانياً للمستخدمين بدون اشتراكات مدفوعة، نستخدم شبكة إعلانات <strong>Google AdMob</strong>. قد تقوم حزمة AdMob البرمجية بجمع واستخدام بعض البيانات التقنية تلقائياً، وتشمل:</p>
+        <ul>
+          <li><strong>معرّف الإعلانات (Advertising ID / AD_ID):</strong> لعرض إعلانات ملائمة أو غير مخصصة ومنع النقرات الاحتيالية.</li>
+          <li><strong>معلومات الجهاز والتشخيص:</strong> مثل نوع الجهاز، إصدار النظام، عنوان IP التقريبي، وتفاعلات عرض الإعلان.</li>
+          <li>يمكنك مراجعة كيفية معالجة Google للبيانات عبر <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">سياسة خصوصية Google الرسمية</a>، كما يمكنك إعادة تعيين معرّف الإعلانات أو إيقاف تخصيص الإعلانات في أي وقت من إعدادات هاتفك (الإعدادات &larr; الخصوصية &larr; الإعلانات).</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box">💾</div>
+          <h2>4. التخزين المحلي، الاحتفاظ بالبيانات، وحذفها</h2>
+        </div>
+        <p>لا نمتلك أي خوادم خارجية ولا نطلب إنشاء حساب أو إدخال اسم أو بريد إلكتروني أو موقع جغرافي دقيق (GPS). يحفظ التطبيق فقط إعدادات التفضيل البسيطة محلياً على جهازك (مثل حالة التقييم واللغة)، ويمكنك مسحها بالكامل متى شئت عبر مسح بيانات التطبيق من إعدادات أندرويد أو إلغاء تثبيت التطبيق.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box">👶</div>
+          <h2>5. خصوصية الأطفال والتحديثات</h2>
+        </div>
+        <p>هذا التطبيق أداة فحص تقنية عامة وغير موجه للأطفال دون سن 13 عاماً، ولا نجمع عن قصد أي بيانات شخصية من الأطفال. قد نقوم بتحديث هذه السياسة عند إضافة ميزات جديدة، وسيتم نشر أي تحديث على هذه الصفحة مع تاريخ السريان.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box">✉️</div>
+          <h2>6. التواصل معنا</h2>
+        </div>
+        <p>إذا كان لديك أي استفسار حول سياسة الخصوصية أو طريقة عمل التطبيق، يسعدنا تواصلك المباشر معنا عبر البريد الإلكتروني:</p>
+        <a class="contact-box" href="mailto:wfdev.tech@gmail.com">📧 wfdev.tech@gmail.com</a>
+      </section>
+    </div>
+
+    <footer class="footer">
+      تاريخ السريان والتحديث الأخير: 17 ديسمبر 2026 &bull; Pro Metal &amp; Gold Radar
+    </footer>
+  </main>
+
+  <!-- ==================== ENGLISH VERSION (Crawler & Global Ready) ==================== -->
+  <main id="view-en" class="container lang-hidden" dir="ltr">
+    <section class="hero">
+      <div class="radar-emblem"><span>🛡️</span></div>
+      <div class="pkg-badge">App ID: com.prometaldetector</div>
+      <h1>Privacy Policy &amp; Data Safety</h1>
+      <p>We believe utility tools should respect your privacy. This policy transparently explains how <strong>Pro Metal &amp; Gold Radar</strong> handles hardware sensors, camera permissions, and third-party advertisements on your Android device.</p>
+      <div class="trust-pills">
+        <span class="pill">📸 On-Device Optical Processing (No Recording)</span>
+        <span class="pill">🧲 Real-Time Local Sensor Math</span>
+        <span class="pill">🔒 No User Accounts or Developer Servers</span>
+      </div>
+    </section>
+
+    <div class="grid">
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box">📸</div>
+          <h2>1. Camera &amp; Flashlight Permission (android.permission.CAMERA)</h2>
+        </div>
+        <p>Our app requests Camera permission strictly to power the <strong>Optical Gold &amp; Silver Luster Scanner</strong> and to toggle the device LED Torch (flashlight) for metallic reflection analysis.</p>
+        <ul>
+          <li><strong>Real-Time Memory Processing Only:</strong> Camera frames are analyzed instantaneously in volatile device memory (RAM) via Android CameraX to compute HSV color spectrums and specular light contrast.</li>
+          <li><strong>No Recording, Storage, or Upload:</strong> The app does not capture photos, record videos, store media files on your device, or transmit any camera frames or visual data to external servers.</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box">🧲</div>
+          <h2>2. Hardware Sensors (Magnetometer &amp; Accelerometer)</h2>
+        </div>
+        <p>The app reads your phone's built-in magnetic field sensor and accelerometer to measure magnetic flux density (µT), detect 50/60Hz AC electromagnetic ripples, and calculate compass heading. Sensor readings are processed locally in real time and are not logged or transmitted.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box">📢</div>
+          <h2>3. Advertisements &amp; Third-Party SDKs (Google AdMob)</h2>
+        </div>
+        <p>To keep this application free without paid subscriptions, we display advertisements provided by <strong>Google AdMob</strong>. The Google Mobile Ads SDK may automatically collect and process certain technical data, including:</p>
+        <ul>
+          <li><strong>Advertising ID (com.google.android.gms.permission.AD_ID):</strong> Used for serving personalized or non-personalized ads, frequency capping, and fraud prevention.</li>
+          <li><strong>Device &amp; Diagnostic Data:</strong> Basic device model, OS version, coarse IP-based location, and ad interaction metrics.</li>
+          <li>Please review <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">Google's Privacy &amp; Terms</a> for full details. Users can reset or delete their Advertising ID and opt out of personalized ads anytime via Android Settings (&rarr; Security &amp; Privacy &rarr; Privacy &rarr; Ads).</li>
+        </ul>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box">💾</div>
+          <h2>4. Local Storage, Data Retention &amp; Deletion</h2>
+        </div>
+        <p>We do not operate external backend servers and do not collect names, emails, phone numbers, or precise GPS locations. Lightweight preferences (such as language or rating banner dismissal) are stored locally via Android <code>SharedPreferences</code> on your device and are permanently deleted when you clear app storage or uninstall the app.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box">👶</div>
+          <h2>5. Children's Privacy &amp; Policy Updates</h2>
+        </div>
+        <p>This utility app is intended for general audiences and is not directed at children under the age of 13. We do not knowingly collect personal information from children. Any future updates to this Privacy Policy will be posted on this URL with an updated effective date.</p>
+      </section>
+
+      <section class="card">
+        <div class="card-header">
+          <div class="icon-box">✉️</div>
+          <h2>6. Contact Us</h2>
+        </div>
+        <p>If you have any questions or requests regarding this Privacy Policy or data practices, please contact us directly at:</p>
+        <a class="contact-box" href="mailto:wfdev.tech@gmail.com">📧 wfdev.tech@gmail.com</a>
+      </section>
+    </div>
+
+    <footer class="footer">
+      Effective &amp; Last Updated: December 17, 2026 &bull; Pro Metal &amp; Gold Radar
+    </footer>
+  </main>
+
+  <script>
+    // تبديل اللغة الفوري مع الحفاظ على النصين في الـ DOM لبوتات المراجعة
+    let currentLang = (navigator.language || 'ar').toLowerCase().startsWith('ar') ? 'ar' : 'en';
+
+    function applyLanguage(lang) {
+      const arView = document.getElementById('view-ar');
+      const enView = document.getElementById('view-en');
+      const btn = document.getElementById('langToggleBtn');
+      const htmlEl = document.documentElement;
+
+      if (lang === 'ar') {
+        htmlEl.lang = 'ar';
+        htmlEl.dir = 'rtl';
+        arView.classList.remove('lang-hidden');
+        enView.classList.add('lang-hidden');
+        btn.textContent = 'English 🇬🇧';
+      } else {
+        htmlEl.lang = 'en';
+        htmlEl.dir = 'ltr';
+        enView.classList.remove('lang-hidden');
+        arView.classList.add('lang-hidden');
+        btn.textContent = 'عربي 🇯🇴';
+      }
+      revealCards();
+    }
+
+    function toggleLanguage() {
+      currentLang = currentLang === 'ar' ? 'en' : 'ar';
+      applyLanguage(currentLang);
+    }
+
+    // حركة ظهور البطاقات عند التمرير
+    function revealCards() {
+      const cards = document.querySelectorAll('.card');
+      const observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry, idx) => {
+          if (entry.isIntersecting) {
+            setTimeout(() => entry.target.classList.add('visible'), idx * 55);
+          }
+        });
+      }, { threshold: 0.08 });
+      cards.forEach(c => observer.observe(c));
+    }
+
+    applyLanguage(currentLang);
+
+    // محرك خلفية الرادار والجزيئات الذهبية المتحركة
+    const canvas = document.getElementById('radar-canvas');
+    const ctx = canvas.getContext('2d');
+    let w, h, angle = 0;
+    const particles = Array.from({ length: 34 }, () => ({
+      x: Math.random(),
+      y: Math.random(),
+      r: Math.random() * 2 + 0.8,
+      vy: -(Math.random() * 0.00035 + 0.00012),
+      gold: Math.random() > 0.45
+    }));
+
+    function resize() {
+      w = canvas.width = window.innerWidth;
+      h = canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    function drawBackground() {
+      ctx.clearRect(0, 0, w, h);
+      const cx = w * 0.5;
+      const cy = h * 0.42;
+      const maxR = Math.min(w, h) * 0.46;
+
+      // دوائر شبكة الرادار الخلفية
+      ctx.strokeStyle = 'rgba(0, 229, 255, 0.055)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i <= 3; i++) {
+        ctx.beginPath();
+        ctx.arc(cx, cy, (maxR / 3) * i, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // شعاع الرادار الدوّار
+      const bx = cx + Math.cos(angle) * maxR;
+      const by = cy + Math.sin(angle) * maxR;
+      const grad = ctx.createLinearGradient(cx, cy, bx, by);
+      grad.addColorStop(0, 'rgba(0, 229, 255, 0)');
+      grad.addColorStop(1, 'rgba(0, 229, 255, 0.16)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+      angle += 0.012;
+
+      // جزيئات الذهب والسيان الطافية
+      particles.forEach(p => {
+        p.y += p.vy;
+        if (p.y < 0) { p.y = 1; p.x = Math.random(); }
+        ctx.beginPath();
+        ctx.arc(p.x * w, p.y * h, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.gold ? 'rgba(255, 193, 7, 0.35)' : 'rgba(0, 229, 255, 0.30)';
+        ctx.fill();
+      });
+
+      requestAnimationFrame(drawBackground);
+    }
+    drawBackground();
+  </script>
+</body>
+</html>
